@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ADIL ISF" />
+  <meta name="theme-color" content="#09090b" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
+  <link id="favicon-link" rel="icon" type="image/png" href="" />
+  <title>ADIL // ISF -74KG — Tracker Force & Streetlifting</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            anthracite: '#121215',
+            card: '#18181c',
+            cardHover: '#202026',
+            accent: '#f97316', // Orange vif force
+            accentRed: '#ef4444', // Rouge PR
+            gold: '#eab308', // Or record
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* Custom scrollbar ultra-discrète */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(249, 115, 22, 0.5); }
+      50% { border-color: rgba(239, 68, 68, 0.9); }
+    }
+    .timer-active-ring {
+      animation: pulse-border 1.5s infinite;
+    }
+    /* Animations fluides de changement d'onglet et de séance */
+    @keyframes tabSlideFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .tab-animate-enter {
+      animation: tabSlideFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes dayContentFade {
+      0% {
+        opacity: 0;
+        transform: translateX(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .day-animate-enter {
+      animation: dayContentFade 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Gestion encoche / barre iPhone (Safe Area) */
+    .safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-obsidian text-zinc-100 select-none pb-28 overflow-x-hidden">
+
+  <!-- HEADER FIXE -->
+  <header class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-md border-b border-zinc-800/80 px-3 sm:px-4 pb-3 safe-top">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 flex-shrink-0 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center font-black text-white text-sm shadow-lg shadow-orange-500/20">
+          ISF
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">ADIL <span class="text-orange-500">SUB-JUNIOR</span></h1>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 flex-shrink-0">-74 KG</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 flex items-center gap-1.5 truncate">
+            <span>PDC : <button id="header-bw-btn" onclick="openBwModal()" class="text-orange-400 font-bold underline decoration-dotted hover:text-orange-300"><span id="header-bw-val">71.0</span> kg</button></span>
+            <span>•</span>
+            <span id="header-total-prs" class="text-amber-400 font-semibold truncate">PRs Actifs</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- MINI MINUTEUR RAPIDE EN HEADER -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button id="quick-timer-pill" onclick="switchTab('tools')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-orange-500/50 transition active:scale-95 text-xs font-bold">
+          <svg class="w-3.5 h-3.5 text-orange-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="header-timer-display" class="font-mono text-zinc-200">02:30</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ZONE DE NOTIFICATION / TOAST -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-[92%] max-w-md"></div>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-4 pt-3 overflow-x-hidden">
+
+    <!-- ==================== ONGLET 1 : SÉANCES ==================== -->
+    <section id="tab-workouts" class="space-y-4 tab-animate-enter">
+      
+      <!-- Sélecteur de jours horizontal défilable -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1" id="day-selector">
+        <!-- Injecté dynamiquement par JS -->
+      </div>
+
+      <!-- Conteneur animé du jour sélectionné -->
+      <div id="workout-day-content" class="space-y-4">
+        <!-- En-tête de la séance sélectionnée -->
+        <div id="workout-header-card" class="bg-card border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 shadow-xl">
+          <!-- Injecté dynamiquement -->
+        </div>
+
+        <!-- Bloc Rappel Jambes Hybride (Push Force / Pull Force) -->
+        <div id="hybrid-leg-reminder" class="hidden">
+          <!-- Injecté dynamiquement si applicable -->
+        </div>
+
+        <!-- Liste des exercices de la séance -->
+        <div id="exercises-list" class="space-y-3">
+          <!-- Injecté dynamiquement -->
+        </div>
+      </div>
+
+      <!-- Bouton Ajouter un exercice à cette séance -->
+      <div class="pt-1 pb-4">
+        <button onclick="openAddExerciseModal()" class="w-full py-3.5 px-4 rounded-2xl border border-dashed border-zinc-700 hover:border-orange-500/70 bg-zinc-900/40 hover:bg-zinc-900 text-zinc-300 hover:text-orange-400 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/></svg>
+          Ajouter un exercice à cette séance
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : PROGRESSION & 1RM ==================== -->
+    <section id="tab-progress" class="hidden space-y-4">
+      
+      <!-- Courbe & Suivi Poids de Corps (Catégorie ISF -74 kg) -->
+      <div class="bg-card border border-zinc-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm sm:text-base font-extrabold text-white truncate">Courbe Poids de Corps (PDC)</h2>
+              <span id="bw-category-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex-shrink-0">OK -74 kg</span>
+            </div>
+            <p class="text-xs text-zinc-400">Objectif pesée ISF Sub-Junior (&lt; 74.0 kg)</p>
+          </div>
+          <button onclick="openBwModal()" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-extrabold text-xs flex-shrink-0 transition active:scale-95">
+            + Pesée
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5 text-center">
+          <div>
+            <span class="text-[10px] text-zinc-500 block uppercase">PDC Actuel</span>
+            <span id="bw-stat-current" class="text-xs sm:text-sm font-extrabold text-white">71.0 kg</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 block uppercase">Marge -74 kg</span>
+            <span id="bw-stat-margin" class="text-xs sm:text-sm font-extrabold text-emerald-400">-3.0 kg</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 block uppercase">Variation</span>
+            <span id="bw-stat-delta" class="text-xs sm:text-sm font-extrabold text-orange-400">0.0 kg</span>
+          </div>
+        </div>
+
+        <div class="relative w-full h-44 sm:h-52 bg-zinc-950/60 rounded-xl border border-zinc-800/60 p-2 overflow-hidden">
+          <canvas id="bwProgressionChart"></canvas>
+        </div>
+
+        <div id="bw-history-pills" class="flex flex-wrap gap-1.5">
+          <!-- Badges pesées injectés par JS -->
+        </div>
+      </div>
+
+      <!-- Cartes Synthèse Ratio Poids/Puissance ISF -->
+      <div class="bg-card border border-zinc-800 rounded-2xl p-3.5 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-extrabold text-white truncate">Indices de Force & Ratios ISF</h2>
+            <p class="text-xs text-zinc-400">Calculé sur ton PDC actuel (<span class="bw-text font-semibold text-orange-400">71.0</span> kg)</p>
+          </div>
+          <span class="text-[11px] font-bold px-2 py-1 rounded-lg bg-orange-500/15 text-orange-400 border border-orange-500/30 flex-shrink-0">Sub-Junior -74kg</span>
+        </div>
+        <div id="strength-ratios-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+
+      <!-- Sélecteur d'exercice pour le graphique -->
+      <div class="bg-card border border-zinc-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-white uppercase tracking-wider">Courbe d'évolution hebdomadaire</h3>
+            <p class="text-xs text-zinc-400">Chaque point = validation semaine après semaine</p>
+          </div>
+          <select id="chart-exercise-select" onchange="renderProgressChart()" class="w-full sm:w-auto max-w-full bg-zinc-900 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-orange-500">
+            <!-- Options injectées par JS -->
+          </select>
+        </div>
+
+        <!-- Stats rapides de l'exercice sélectionné -->
+        <div id="chart-stats-bar" class="grid grid-cols-3 gap-1.5 sm:gap-2 bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5 text-center">
+          <!-- Injecté par JS -->
+        </div>
+
+        <!-- Conteneur Canvas Responsive -->
+        <div class="relative w-full h-56 sm:h-72 bg-zinc-950/60 rounded-xl border border-zinc-800/60 p-2 overflow-hidden">
+          <canvas id="progressionChart"></canvas>
+        </div>
+
+        <!-- Historique détaillé des paliers de cet exercice -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Paliers validés (Semaines)</h4>
+          <div id="chart-history-pills" class="flex flex-wrap gap-1.5">
+            <!-- Badges injectés par JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : HISTORIQUE & PRs ==================== -->
+    <section id="tab-history" class="hidden space-y-4">
+      
+      <!-- Tableau des Records Absolus (PRs) -->
+      <div class="bg-card border border-zinc-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🏆</span>
+            <div>
+              <h2 class="text-base font-extrabold text-white">Records Personnels (PRs)</h2>
+              <p class="text-xs text-zinc-400">Meilleures charges validées & 1RM estimés</p>
+            </div>
+          </div>
+        </div>
+        <div id="prs-list" class="space-y-2">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+
+      <!-- Journal des séances et progressions récentes -->
+      <div class="bg-card border border-zinc-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Journal d'activité</h2>
+            <p class="text-xs text-zinc-400">Toutes tes montées de charge et séances cochées</p>
+          </div>
+          <button onclick="clearActivityLog()" class="text-xs text-zinc-500 hover:text-red-400 transition">Vider journal</button>
+        </div>
+        <div id="activity-log-list" class="space-y-2 max-h-96 overflow-y-auto pr-1">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+
+      <!-- Sauvegarde / Export / Reset -->
+      <div class="bg-card border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-extrabold text-white">Sauvegarde & Données</h3>
+        <p class="text-xs text-zinc-400">Tes données sont enregistrées automatiquement sur ton appareil. Exporte un fichier JSON pour sauvegarder ou transférer sur PC/téléphone.</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportDataJSON()" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Exporter JSON
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Importer JSON
+            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDataJSON(event)" />
+          </label>
+        </div>
+        <div class="pt-2 border-t border-zinc-800/80">
+          <button onclick="confirmResetModal()" class="w-full py-2.5 px-3 rounded-xl bg-red-950/40 hover:bg-red-900/50 border border-red-900/50 text-red-400 font-semibold text-xs transition">
+            Réinitialiser les données de base (Programme d'origine)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 4 : CALCULATEUR & MINUTEUR ==================== -->
+    <section id="tab-tools" class="hidden space-y-4">
+      
+      <!-- Minuteur de repos complet -->
+      <div id="timer-card" class="bg-card border border-zinc-800 rounded-2xl p-5 text-center space-y-4 transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-orange-400">Minuteur de Repos Salle</span>
+          <button onclick="toggleSound()" id="sound-toggle-btn" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 font-semibold">
+            🔊 Son : ON
+          </button>
+        </div>
+
+        <div class="py-2">
+          <div id="main-timer-display" class="text-5xl sm:text-6xl font-black font-mono tracking-tight text-white">02:30</div>
+          <p id="timer-status-text" class="text-xs text-zinc-400 mt-1">Prêt pour ta prochaine série lourde</p>
+        </div>
+
+        <!-- Raccourcis de temps adaptés force / volume -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="setTimerPreset(90)" class="py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-bold text-zinc-200 transition">
+            1m30<span class="block text-[10px] font-normal text-zinc-400">Volume</span>
+          </button>
+          <button onclick="setTimerPreset(150)" class="py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-bold text-zinc-200 transition">
+            2m30<span class="block text-[10px] font-normal text-zinc-400">Hypertrophie</span>
+          </button>
+          <button onclick="setTimerPreset(180)" class="py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-orange-500/40 text-xs font-bold text-orange-400 transition">
+            3m00<span class="block text-[10px] font-normal text-zinc-400">Force 5x3</span>
+          </button>
+          <button onclick="setTimerPreset(240)" class="py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-red-500/40 text-xs font-bold text-red-400 transition">
+            4m00<span class="block text-[10px] font-normal text-zinc-400">Max / 5x1</span>
+          </button>
+        </div>
+
+        <!-- Contrôles Start / Pause / Reset / +15s -->
+        <div class="flex items-center justify-center gap-2.5 pt-1">
+          <button id="timer-start-btn" onclick="toggleTimer()" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white font-extrabold text-sm shadow-lg shadow-orange-500/20 transition">
+            DÉMARRER
+          </button>
+          <button onclick="addTimerSeconds(15)" class="py-3.5 px-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs transition">
+            +15s
+          </button>
+          <button onclick="resetTimer()" class="py-3.5 px-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Calculateur 1RM & Streetlifting (Poids libre + Lesté) -->
+      <div class="bg-card border border-zinc-800 rounded-2xl p-4 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Calculateur 1RM & Pourcentages</h2>
+          <p class="text-xs text-zinc-400">Formule Epley/Brzycki avec option mouvement lesté (Dips / Tractions)</p>
+        </div>
+
+        <!-- Switch Type de mouvement -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-zinc-950 rounded-xl border border-zinc-800">
+          <button id="calc-mode-free" onclick="setCalcMode('free')" class="py-2 rounded-lg text-xs font-bold bg-orange-500 text-white transition">
+            Barre / Libre (Bench, Squat, DL)
+          </button>
+          <button id="calc-mode-weighted" onclick="setCalcMode('weighted')" class="py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">
+            Lesté (+ PDC <span class="bw-text">71.0</span> kg)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="calc-weight-label" class="block text-xs font-semibold text-zinc-400 mb-1">Charge soulevée (kg)</label>
+            <input type="number" id="calc-weight" value="105" step="0.5" oninput="calculate1RM()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-white font-extrabold text-lg focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Répétitions réalisées</label>
+            <input type="number" id="calc-reps" value="3" min="1" max="30" oninput="calculate1RM()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-white font-extrabold text-lg focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
+
+        <!-- Résultat 1RM -->
+        <div class="bg-gradient-to-br from-zinc-900 to-zinc-950 border border-orange-500/30 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase text-zinc-400 block">1RM Estimé</span>
+            <span id="calc-1rm-main" class="text-3xl font-black text-orange-400">115.5 kg</span>
+            <span id="calc-1rm-sub" class="block text-xs text-zinc-400 mt-0.5">Ratio : 1.63x PDC</span>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-zinc-400 block">Travail 5x3 (87%)</span>
+            <span id="calc-5x3-target" class="text-base font-extrabold text-white">100.5 kg</span>
+            <span class="text-[11px] text-zinc-400 block mt-1">Travail 3x8 (78%)</span>
+            <span id="calc-3x8-target" class="text-sm font-bold text-zinc-300">90.0 kg</span>
+          </div>
+        </div>
+
+        <!-- Table des pourcentages -->
+        <div class="grid grid-cols-4 gap-1.5 text-center text-xs" id="calc-percentages-grid">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+
+      <!-- Calculateur de Disques (Plate Loader) -->
+      <div class="bg-card border border-zinc-800 rounded-2xl p-4 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Calculateur de Disques (Plate Loader)</h2>
+            <p class="text-xs text-zinc-400">Disques exacts à charger de chaque côté de la barre</p>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-orange-400">Par côté</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Charge totale cible (kg)</label>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustPlateTarget(-2.5)" class="px-2.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs">-2.5</button>
+              <input type="number" id="plate-target-weight" value="105" step="0.5" oninput="renderPlateLoader()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-2 py-2 text-center text-white font-extrabold text-base focus:outline-none focus:border-orange-500" />
+              <button onclick="adjustPlateTarget(2.5)" class="px-2.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs">+2.5</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Poids de la barre</label>
+            <select id="plate-bar-weight" onchange="renderPlateLoader()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-white font-bold text-sm focus:outline-none focus:border-orange-500">
+              <option value="20" selected>Barre Olympique (20 kg)</option>
+              <option value="15">Barre Technique (15 kg)</option>
+              <option value="10">Barre Courte / EZ (10 kg)</option>
+              <option value="0">Lest Ceinture (0 kg)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Représentation visuelle de la barre + disques -->
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-3">
+          <div id="plate-visual-bar" class="flex items-center justify-center h-28 overflow-x-auto no-scrollbar py-2">
+            <!-- Disques dessinés dynamiquement -->
+          </div>
+          <div id="plate-breakdown-text" class="text-center text-xs sm:text-sm font-extrabold text-orange-400">
+            <!-- Détail textuel par côté -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- BARRE DE NAVIGATION INFÉRIEURE (MOBILE-FIRST) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-obsidian/95 backdrop-blur-md border-t border-zinc-800/90 px-2 pt-1.5 safe-bottom">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1">
+      <button onclick="switchTab('workouts')" id="nav-workouts" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-orange-500 bg-orange-500/10 font-bold transition-all duration-200 active:scale-95">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span class="text-[10px] sm:text-xs truncate max-w-full px-0.5">Séances</span>
+      </button>
+      <button onclick="switchTab('progress')" id="nav-progress" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-zinc-400 hover:text-zinc-200 font-semibold transition-all duration-200 active:scale-95">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <span class="text-[10px] sm:text-xs truncate max-w-full px-0.5">Courbes</span>
+      </button>
+      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-zinc-400 hover:text-zinc-200 font-semibold transition-all duration-200 active:scale-95">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+        <span class="text-[10px] sm:text-xs truncate max-w-full px-0.5">PRs & Log</span>
+      </button>
+      <button onclick="switchTab('tools')" id="nav-tools" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-zinc-400 hover:text-zinc-200 font-semibold transition-all duration-200 active:scale-95">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] sm:text-xs truncate max-w-full px-0.5">Timer & 1RM</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALES PERSONNALISÉES (ZÉRO ALERT/CONFIRM) ==================== -->
+
+  <!-- Modale Validation Nouvelle Charge (Progression Semaine Suivante) -->
+  <div id="modal-progress-step" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-card border border-zinc-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Valider nouvelle progression</h3>
+        <button onclick="closeModal('modal-progress-step')" class="text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+      <p id="modal-step-ex-name" class="text-sm font-bold text-orange-400"></p>
+      <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
+        Charge actuelle : <span id="modal-step-current" class="text-white font-bold"></span>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nouvelle charge validée (kg)</label>
+        <div class="flex items-center gap-2">
+          <button onclick="adjustStepInput(-2.5)" class="px-3 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-sm">-2.5</button>
+          <input type="number" id="modal-step-new-val" step="0.1" class="flex-1 bg-zinc-950 border border-orange-500/60 rounded-xl px-4 py-2.5 text-center text-xl font-black text-white focus:outline-none" />
+          <button onclick="adjustStepInput(2.5)" class="px-3 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-sm">+2.5</button>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('modal-progress-step')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-xs">Annuler</button>
+        <button onclick="saveNewProgressionStep()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 text-white font-extrabold text-xs shadow-lg">Enregistrer le palier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Édition / Ajout d'un exercice -->
+  <div id="modal-exercise-form" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-card border border-zinc-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-ex-title" class="text-base font-extrabold text-white">Ajouter un exercice</h3>
+        <button onclick="closeModal('modal-exercise-form')" class="text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 mb-1">Nom de l'exercice</label>
+          <input type="text" id="ex-form-name" placeholder="Ex: Développé couché" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-orange-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Format (Séries x Reps)</label>
+            <input type="text" id="ex-form-scheme" placeholder="Ex: 5x3" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Nb de cases à cocher</label>
+            <input type="number" id="ex-form-sets" value="3" min="1" max="10" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Charge actuelle (kg)</label>
+            <input type="number" id="ex-form-weight" step="0.1" placeholder="100" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Record 1RM connu (opt.)</label>
+            <input type="number" id="ex-form-record" step="0.5" placeholder="Optionnel" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="ex-form-weighted" class="w-4 h-4 accent-orange-500 rounded" />
+          <label for="ex-form-weighted" class="text-xs text-zinc-300">Mouvement lesté au poids de corps (Dips / Tractions)</label>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 mb-1">Note / Détail (ex: + 3x10 PDC)</label>
+          <input type="text" id="ex-form-note" placeholder="Optionnel" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="ex-form-delete-btn" onclick="deleteCurrentEditingExercise()" class="hidden py-3 px-3.5 rounded-xl bg-red-950/60 border border-red-800/60 text-red-400 font-bold text-xs">Supprimer</button>
+        <button onclick="closeModal('modal-exercise-form')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-xs">Annuler</button>
+        <button onclick="saveExerciseForm()" class="flex-1 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-extrabold text-xs">Sauvegarder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Poids de Corps (PDC) -->
+  <div id="modal-bw" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-zinc-700 rounded-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Nouvelle pesée (Catégorie -74 kg)</h3>
+        <button onclick="closeModal('modal-bw')" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400">Enregistre ton poids du matin pour suivre ta courbe vers la pesée ISF (-74.0 kg) et calculer tes ratios.</p>
+      <div class="flex items-center gap-2">
+        <button onclick="adjustBw(-0.2)" class="px-3 py-2.5 rounded-xl bg-zinc-800 text-white font-bold text-xs">-0.2</button>
+        <input type="number" id="bw-input" step="0.1" class="flex-1 bg-zinc-950 border border-orange-500/60 rounded-xl px-3 py-2.5 text-center text-xl font-black text-white" />
+        <button onclick="adjustBw(0.2)" class="px-3 py-2.5 rounded-xl bg-zinc-800 text-white font-bold text-xs">+0.2</button>
+      </div>
+      <button onclick="saveBw()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 text-white font-extrabold text-xs shadow-lg">Enregistrer la pesée</button>
+    </div>
+  </div>
+
+  <!-- Modale Confirmation Réinitialisation -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-zinc-700 rounded-2xl w-full max-w-sm p-5 space-y-4">
+      <h3 class="text-base font-extrabold text-red-400">Réinitialiser le programme ?</h3>
+      <p class="text-xs text-zinc-300 leading-relaxed">Toutes tes modifications locales seront remplacées par tes données de base exactes (105 kg Bench, 60 kg Dips, 110 kg Squat, 150 kg Deadlift, etc.).</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-reset')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-xs">Annuler</button>
+        <button onclick="executeResetData()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-extrabold text-xs">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. GÉNÉRATION DE L'ICÔNE D'APPLICATION iOS (APPLE-TOUCH-ICON & FAVICON)
+    // =========================================================================
+    function generateAppIcons() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Fond noir obsidienne avec dégradé subtil
+        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, '#18181b');
+        bgGrad.addColorStop(1, '#09090b');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Halo central orange/rouge
+        const glow = ctx.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, 240);
+        glow.addColorStop(0, 'rgba(249, 115, 22, 0.35)');
+        glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+
+        // Barre & disques stylisés au centre
+        const accentGrad = ctx.createLinearGradient(80, 120, 432, 392);
+        accentGrad.addColorStop(0, '#f97316');
+        accentGrad.addColorStop(1, '#ef4444');
+
+        ctx.fillStyle = '#3f3f46';
+        ctx.fillRect(72, 246, 368, 20); // Barre
+
+        // Disques gauche & droite
+        ctx.fillStyle = accentGrad;
+        ctx.beginPath();
+        ctx.roundRect(102, 165, 34, 182, 10);
+        ctx.roundRect(144, 190, 26, 132, 8);
+        ctx.roundRect(342, 190, 26, 132, 8);
+        ctx.roundRect(376, 165, 34, 182, 10);
+        ctx.fill();
+
+        // Texte ISF en haut & -74KG en bas
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 74px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ADIL', size / 2, 126);
+
+        ctx.fillStyle = '#fb923c';
+        ctx.font = '800 44px Inter, system-ui, sans-serif';
+        ctx.fillText('ISF -74 KG', size / 2, 430);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const appleLink = document.getElementById('apple-touch-icon-link');
+        const favLink = document.getElementById('favicon-link');
+        if (appleLink) appleLink.href = dataUrl;
+        if (favLink) favLink.href = dataUrl;
+      } catch (e) {
+        console.warn('Icône non générée:', e);
+      }
+    }
+
+    // =========================================================================
+    // 1. DONNÉES PRÉ-REMPLIES EXACTES D'ADIL (ISF SUB-JUNIOR -74KG)
+    // =========================================================================
+    const STORAGE_KEY = 'adil_isf_tracker_v1';
+
+    const DEFAULT_DATA = {
+      bodyweight: 71.0,
+      bwHistory: [
+        { date: 'Départ', weight: 71.0 }
+      ],
+      selectedDayId: 'lundi',
+      activityLog: [
+        { date: 'Init', text: 'Programme ISF Sub-Junior (-74 kg) chargé avec tes historiques complets.' }
+      ],
+      workouts: [
+        {
+          id: 'lundi',
+          shortName: 'Lun',
+          title: 'Lundi – PUSH FORCE',
+          subtitle: 'Force maximale poussée & rappel chaîne postérieure',
+          tag: 'FORCE',
+          restSuggestion: 180,
+          hybridLegBlock: {
+            title: 'Rappel Jambes : 2 exos Ischio-jambiers',
+            description: 'À intégrer en fin de séance Push Force pour maintenir la fréquence ischios.',
+            options: [
+              { id: 'lun_leg1', name: 'Leg curl assis/allongé (3x10-12 @ 32 kg)', checked: false },
+              { id: 'lun_leg2', name: 'Soulevé de terre jambes tendues haltères (3x8-12 @ 16-22 kg)', checked: false }
+            ]
+          },
+          exercises: [
+            {
+              id: 'lun_bench',
+              name: 'Développé couché',
+              scheme: '5x3 lourd',
+              setsCount: 5,
+              completedSets: [false, false, false, false, false],
+              history: [80, 82.5, 85, 87.5, 90, 92.5, 95, 100, 105],
+              isWeighted: false,
+              isKeyLift: true,
+              note: 'Objectif 110 kg en série'
+            },
+            {
+              id: 'lun_ohp',
+              name: 'Développé militaire barre assistée',
+              scheme: '3x8',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [50, 52.5, 55],
+              isWeighted: false,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'lun_dips',
+              name: 'Dips lestés',
+              scheme: '3x6',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [30, 32.5, 35, 37.5, 40, 42.5, 50, 60],
+              isWeighted: true,
+              isKeyLift: true,
+              note: 'PR connu : 9 reps à +60 kg'
+            },
+            {
+              id: 'lun_tri_heavy',
+              name: 'Triceps lourd (Poulie / Extension)',
+              scheme: '3x8',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [77, 79.3, 82, 84.3],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            },
+            {
+              id: 'lun_tri_norm',
+              name: 'Triceps normal',
+              scheme: '3x8',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [33.8],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            }
+          ]
+        },
+        {
+          id: 'mardi',
+          shortName: 'Mar',
+          title: 'Mardi – PULL VOLUME',
+          subtitle: 'Hypertrophie dos, arrière d’épaule & biceps',
+          tag: 'VOLUME',
+          restSuggestion: 120,
+          exercises: [
+            {
+              id: 'mar_pullups',
+              name: 'Tractions lestées + PDC',
+              scheme: '3x8 + 3x10 PDC',
+              setsCount: 6,
+              completedSets: [false, false, false, false, false, false],
+              history: [10, 15],
+              isWeighted: true,
+              isKeyLift: true,
+              note: '3x8 lesté puis 3x10 au poids de corps'
+            },
+            {
+              id: 'mar_row',
+              name: 'Rowing',
+              scheme: '3x12',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [30, 32.5, 35, 45],
+              isWeighted: false,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'mar_facepull',
+              name: 'Face pull',
+              scheme: '3x15',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [9, 14, 23],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            },
+            {
+              id: 'mar_biceps',
+              name: 'Biceps',
+              scheme: '3x12',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [27, 29.5],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            }
+          ]
+        },
+        {
+          id: 'mercredi',
+          shortName: 'Mer',
+          title: 'Mercredi – LEGS FORCE',
+          subtitle: 'Squat lourd, presse & chaîne postérieure',
+          tag: 'FORCE',
+          restSuggestion: 180,
+          exercises: [
+            {
+              id: 'mer_squat',
+              name: 'Squat',
+              scheme: '5x3',
+              setsCount: 5,
+              completedSets: [false, false, false, false, false],
+              history: [60, 62.5, 65, 80, 110],
+              known1RM: 130,
+              isWeighted: false,
+              isKeyLift: true,
+              note: 'Record validé : 130 kg (1 rep)'
+            },
+            {
+              id: 'mer_press',
+              name: 'Presse lourde',
+              scheme: '4x6',
+              setsCount: 4,
+              completedSets: [false, false, false, false],
+              history: [73, 79, 160],
+              isWeighted: false,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'mer_rdl',
+              name: 'Soulevé de terre jambes tendues',
+              scheme: '4x6',
+              setsCount: 4,
+              completedSets: [false, false, false, false],
+              history: [60],
+              isWeighted: false,
+              isKeyLift: true,
+              note: ''
+            }
+          ]
+        },
+        {
+          id: 'vendredi',
+          shortName: 'Ven',
+          title: 'Vendredi – PUSH VOLUME',
+          subtitle: 'Volume haut de pecs, épaules & triceps',
+          tag: 'VOLUME',
+          restSuggestion: 90,
+          exercises: [
+            {
+              id: 'ven_incline_db',
+              name: 'Incliné haltères (par main)',
+              scheme: '3x10-12',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [16, 18, 22],
+              isWeighted: false,
+              isKeyLift: true,
+              note: 'Incliné barre PR : 4 reps à 100 kg'
+            },
+            {
+              id: 'ven_lat_raise',
+              name: 'Élévations latérales poulie',
+              scheme: '5x15',
+              setsCount: 5,
+              completedSets: [false, false, false, false, false],
+              history: [2.3, 4.5],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            },
+            {
+              id: 'ven_bench_vol',
+              name: 'Développé couché (Volume)',
+              scheme: '3x10',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [60, 70, 80],
+              isWeighted: false,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'ven_triceps_vol',
+              name: 'Triceps',
+              scheme: '3x12',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [18, 22.5, 41],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            }
+          ]
+        },
+        {
+          id: 'samedi',
+          shortName: 'Sam',
+          title: 'Samedi – PULL FORCE',
+          subtitle: 'Singles lourds Deadlift, tractions lourdes & rappel quads',
+          tag: 'FORCE',
+          restSuggestion: 240,
+          hybridLegBlock: {
+            title: 'Rappel Jambes : 2 exos Quadriceps',
+            description: 'À intégrer sur la séance Dos Force pour doubler la fréquence quadriceps.',
+            options: [
+              { id: 'sam_quad1', name: 'Presse à cuisses (3x10-12)', checked: false },
+              { id: 'sam_quad2', name: 'Leg extension ou Squat modéré (3x10-12)', checked: false }
+            ]
+          },
+          exercises: [
+            {
+              id: 'sam_deadlift',
+              name: 'Soulevé de terre',
+              scheme: '5x1',
+              setsCount: 5,
+              completedSets: [false, false, false, false, false],
+              history: [140, 150],
+              isWeighted: false,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'sam_pullups_heavy',
+              name: 'Tractions lestées lourdes',
+              scheme: '3x6',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [25, 30],
+              isWeighted: true,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'sam_row_heavy',
+              name: 'Rowing lourd',
+              scheme: '3x8',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [60],
+              isWeighted: false,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'sam_biceps_heavy',
+              name: 'Biceps lourd',
+              scheme: '3x6',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [38],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            }
+          ]
+        },
+        {
+          id: 'dimanche',
+          shortName: 'Dim',
+          title: 'Dimanche – LEGS VOLUME',
+          subtitle: 'Volume complet quadriceps, unilatéral & ischios',
+          tag: 'VOLUME',
+          restSuggestion: 120,
+          exercises: [
+            {
+              id: 'dim_squat_vol',
+              name: 'Squat (Volume)',
+              scheme: '3x12',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [60, 70],
+              isWeighted: false,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'dim_press_vol',
+              name: 'Presse à cuisses',
+              scheme: '3x15',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [45, 59, 80, 100, 120],
+              isWeighted: false,
+              isKeyLift: true,
+              note: 'Progression complète 40-45 → 120 kg'
+            },
+            {
+              id: 'dim_bulgarian',
+              name: 'Fentes bulgares haltères (par main)',
+              scheme: '3x12',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [14, 16],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            },
+            {
+              id: 'dim_legcurl',
+              name: 'Leg curl',
+              scheme: '4x15',
+              setsCount: 4,
+              completedSets: [false, false, false, false],
+              history: [32],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            },
+            {
+              id: 'dim_rdl_bar',
+              name: 'Soulevé de terre jambes tendues (Barre)',
+              scheme: '3x12',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [30],
+              isWeighted: false,
+              isKeyLift: false,
+              note: ''
+            },
+            {
+              id: 'dim_rdl_db',
+              name: 'SDT jambes tendues haltères (Option)',
+              scheme: '3x12',
+              setsCount: 3,
+              completedSets: [false, false, false],
+              history: [16],
+              isWeighted: false,
+              isKeyLift: false,
+              note: 'Par haltère'
+            }
+          ]
+        },
+        {
+          id: 'parc',
+          shortName: 'Parc',
+          title: 'SÉANCE PARC – STREETLIFTING',
+          subtitle: 'Spécifique compétition ISF (Dips & Tractions lestés)',
+          tag: 'ISF COMP',
+          restSuggestion: 240,
+          exercises: [
+            {
+              id: 'parc_dips',
+              name: 'Dips lestés (Parc)',
+              scheme: '4x10',
+              setsCount: 4,
+              completedSets: [false, false, false, false],
+              history: [50, 60],
+              isWeighted: true,
+              isKeyLift: true,
+              note: ''
+            },
+            {
+              id: 'parc_pullups',
+              name: 'Tractions lestées (Parc)',
+              scheme: '4x10',
+              setsCount: 4,
+              completedSets: [false, false, false, false],
+              history: [20],
+              isWeighted: true,
+              isKeyLift: true,
+              note: ''
+            }
+          ]
+        }
+      ]
+    };
+
+    let appState = null;
+    let activeStepContext = null;
+    let editingExerciseContext = null;
+    let calcMode = 'free';
+
+    // =========================================================================
+    // 2. SAUVEGARDE & CHARGEMENT LOCALSTORAGE
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+          if (!appState.workouts || !Array.isArray(appState.workouts)) {
+            appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          }
+          if (!appState.bwHistory || !Array.isArray(appState.bwHistory) || appState.bwHistory.length === 0) {
+            appState.bwHistory = [{ date: 'Actuel', weight: appState.bodyweight || 71.0 }];
+          }
+        } else {
+          appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveState();
+        }
+      } catch (e) {
+        console.error('Erreur chargement localStorage:', e);
+        appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Erreur sauvegarde localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILITAIRES (TOASTS, CALCUL 1RM, PARSING REPS)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = type === 'error' ? 'border-red-500/70 bg-red-950/90 text-red-100' : 'border-orange-500/70 bg-zinc-900/95 text-white';
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border ${borderClass} shadow-2xl text-xs font-bold flex items-center justify-between gap-2 transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function parseRepsFromScheme(scheme) {
+      if (!scheme) return 5;
+      const match = scheme.match(/[x×]\s*(\d+)/i);
+      return match ? parseInt(match[1], 10) : 5;
+    }
+
+    function estimate1RMValue(weight, reps, isWeighted, bw) {
+      if (reps <= 1) return weight;
+      const totalLoad = isWeighted ? (weight + bw) : weight;
+      const epley = totalLoad * (1 + reps / 30);
+      const result = isWeighted ? Math.max(0, epley - bw) : epley;
+      return Math.round(result * 10) / 10;
+    }
+
+    // =========================================================================
+    // 4. RENDU DE L'ONGLET SÉANCES (WORKOUTS)
+    // =========================================================================
+    function selectDay(dayId) {
+      appState.selectedDayId = dayId;
+      saveState();
+      renderWorkoutsTab(true);
+    }
+
+    function renderWorkoutsTab(animateDay = false) {
+      updateBodyweightDisplay();
+      const daySelector = document.getElementById('day-selector');
+      daySelector.innerHTML = appState.workouts.map(w => {
+        const isSelected = w.id === appState.selectedDayId;
+        const doneCount = w.exercises.filter(e => e.completedSets.every(Boolean)).length;
+        const isComplete = w.exercises.length > 0 && doneCount === w.exercises.length;
+        return `
+          <button onclick="selectDay('${w.id}')" class="flex-shrink-0 px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all active:scale-95 flex items-center gap-1.5 ${
+            isSelected
+              ? 'bg-gradient-to-r from-orange-500 to-red-600 border-orange-400 text-white shadow-lg shadow-orange-500/20'
+              : 'bg-card border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+          }">
+            <span>${w.shortName}</span>
+            ${isComplete ? '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const dayContent = document.getElementById('workout-day-content');
+      if (animateDay && dayContent) {
+        dayContent.classList.remove('day-animate-enter');
+        void dayContent.offsetWidth;
+        dayContent.classList.add('day-animate-enter');
+      }
+
+      const currentWorkout = appState.workouts.find(w => w.id === appState.selectedDayId) || appState.workouts[0];
+      if (!currentWorkout) return;
+
+      const totalSets = currentWorkout.exercises.reduce((acc, ex) => acc + ex.setsCount, 0);
+      const completedSets = currentWorkout.exercises.reduce((acc, ex) => acc + ex.completedSets.filter(Boolean).length, 0);
+      const pct = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
+
+      const tagColor = currentWorkout.tag === 'FORCE'
+        ? 'bg-red-500/15 text-red-400 border-red-500/30'
+        : currentWorkout.tag === 'ISF COMP'
+          ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+          : 'bg-orange-500/15 text-orange-400 border-orange-500/30';
+
+      document.getElementById('workout-header-card').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base sm:text-lg font-black text-white tracking-tight">${currentWorkout.title}</h2>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded border ${tagColor}">${currentWorkout.tag}</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">${currentWorkout.subtitle}</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button onclick="quickStartRest(${currentWorkout.restSuggestion || 180})" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-orange-400 text-xs font-extrabold transition active:scale-95">
+              ⏱️ ${formatTime(currentWorkout.restSuggestion || 180)}
+            </button>
+            <button onclick="resetWorkoutCheckboxes('${currentWorkout.id}')" title="Décocher toutes les séries" class="p-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+            <span class="text-zinc-400">Progression séance</span>
+            <span class="${pct === 100 ? 'text-emerald-400' : 'text-orange-400'}">${completedSets}/${totalSets} séries (${pct}%)</span>
+          </div>
+          <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-orange-500 to-red-600 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+
+      // Bloc Rappel Jambes Hybride
+      const hybridEl = document.getElementById('hybrid-leg-reminder');
+      if (currentWorkout.hybridLegBlock) {
+        hybridEl.classList.remove('hidden');
+        hybridEl.innerHTML = `
+          <div class="bg-gradient-to-r from-orange-950/40 to-zinc-900/90 border border-orange-500/30 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">🦵</span>
+              <div>
+                <h3 class="text-xs sm:text-sm font-extrabold text-orange-300">${currentWorkout.hybridLegBlock.title}</h3>
+                <p class="text-[11px] text-zinc-400">${currentWorkout.hybridLegBlock.description}</p>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              ${currentWorkout.hybridLegBlock.options.map(opt => `
+                <button onclick="toggleHybridOption('${currentWorkout.id}', '${opt.id}')" class="w-full flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${
+                  opt.checked
+                    ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200'
+                    : 'bg-zinc-950/80 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                }">
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center border flex-shrink-0 text-xs font-black ${
+                    opt.checked ? 'bg-emerald-500 border-emerald-400 text-zinc-950' : 'border-zinc-600 text-transparent'
+                  }">✓</span>
+                  <span class="text-xs font-semibold ${opt.checked ? 'line-through opacity-80' : ''}">${opt.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        hybridEl.classList.add('hidden');
+        hybridEl.innerHTML = '';
+      }
+
+      // Liste des exercices
+      const exList = document.getElementById('exercises-list');
+      exList.innerHTML = '';
+      currentWorkout.exercises.forEach(ex => {
+        const currentWeight = ex.history[ex.history.length - 1] ?? 0;
+        const prevWeight = ex.history.length > 1 ? ex.history[ex.history.length - 2] : null;
+        const delta = prevWeight !== null ? +(currentWeight - prevWeight).toFixed(1) : null;
+        const reps = parseRepsFromScheme(ex.scheme);
+        const est1RM = ex.known1RM || estimate1RMValue(currentWeight, reps, ex.isWeighted, appState.bodyweight);
+        const allDone = ex.completedSets.every(Boolean);
+
+        const historyTrail = ex.history.slice(-6).map((val, i, arr) => {
+          const isCurrent = i === arr.length - 1;
+          return `<span class="${isCurrent ? 'text-orange-400 font-extrabold' : 'text-zinc-500'}">${val}kg</span>`;
+        }).join(' <span class="text-zinc-700">→</span> ');
+
+        const setsButtonsHtml = ex.completedSets.map((done, idx) => `
+          <button onclick="toggleSetCheckbox('${currentWorkout.id}', '${ex.id}', ${idx})" class="flex-1 min-w-[44px] py-2.5 rounded-xl border font-extrabold text-xs transition-all active:scale-95 ${
+            done
+              ? 'bg-emerald-500 border-emerald-400 text-zinc-950 shadow-md shadow-emerald-500/20'
+              : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-600'
+          }">
+            ${done ? `✓ S${idx + 1}` : `S${idx + 1}`}
+          </button>
+        `).join('');
+
+        const card = document.createElement('div');
+        card.className = `bg-card border ${allDone ? 'border-emerald-500/40' : 'border-zinc-800/90'} rounded-2xl p-3.5 sm:p-4 shadow-lg transition-all`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 class="text-sm sm:text-base font-extrabold text-white">${ex.name}</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300">${ex.scheme}</span>
+                ${ex.isWeighted ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30">Lesté</span>' : ''}
+              </div>
+              ${ex.note ? `<p class="text-[11px] text-amber-400/90 mt-0.5 font-medium">${ex.note}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <div class="text-right">
+                <span class="text-base sm:text-lg font-black text-white">${ex.isWeighted ? '+' : ''}${currentWeight} kg</span>
+                ${delta !== null && delta !== 0 ? `<span class="block text-[10px] font-bold ${delta > 0 ? 'text-emerald-400' : 'text-red-400'}">${delta > 0 ? '+' : ''}${delta} kg</span>` : ''}
+              </div>
+              <button onclick="openEditExerciseModal('${currentWorkout.id}', '${ex.id}')" title="Modifier l'exercice" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Historique des paliers récents -->
+          <div class="mt-2 text-[11px] font-mono bg-zinc-950/70 border border-zinc-800/70 rounded-lg px-2.5 py-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
+            ${ex.history.length > 6 ? '<span class="text-zinc-600">... → </span>' : ''}${historyTrail}
+          </div>
+
+          <!-- Cases à cocher des séries -->
+          <div class="mt-3 flex items-center gap-1.5 flex-wrap">
+            ${setsButtonsHtml}
+          </div>
+
+          <!-- Barre inférieure : 1RM estimé + Bouton Disques + Valider Charge -->
+          <div class="mt-3 pt-2.5 border-t border-zinc-800/80 flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-[11px] text-zinc-400">
+              1RM est. : <strong class="text-zinc-200">${ex.isWeighted ? '+' : ''}${est1RM} kg</strong>
+              ${ex.isWeighted ? `<span class="text-zinc-500">(${(est1RM + appState.bodyweight).toFixed(1)} kg tot.)</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openPlateLoaderForExercise(${currentWeight}, ${ex.isWeighted})" title="Voir les disques à charger" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-orange-400 text-xs font-bold transition">
+                💿 Disques
+              </button>
+              <button onclick="openProgressionStepModal('${currentWorkout.id}', '${ex.id}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-orange-500/20 to-red-500/20 hover:from-orange-500 hover:to-red-600 border border-orange-500/40 text-orange-300 hover:text-white text-xs font-extrabold transition">
+                + Valider charge
+              </button>
+            </div>
+          </div>
+        `;
+        exList.appendChild(card);
+      });
+    }
+
+    function toggleSetCheckbox(dayId, exId, setIdx) {
+      const workout = appState.workouts.find(w => w.id === dayId);
+      if (!workout) return;
+      const ex = workout.exercises.find(e => e.id === exId);
+      if (!ex) return;
+
+      ex.completedSets[setIdx] = !ex.completedSets[setIdx];
+      saveState();
+      renderWorkoutsTab();
+
+      if (ex.completedSets[setIdx] && ex.completedSets.every(Boolean)) {
+        const w = ex.history[ex.history.length - 1];
+        logActivity(`Séance ${workout.shortName} : ${ex.name} validé (${ex.scheme} à ${w} kg)`);
+        showToast(`🔥 ${ex.name} validé à ${w} kg !`);
+      }
+    }
+
+    function toggleHybridOption(dayId, optId) {
+      const workout = appState.workouts.find(w => w.id === dayId);
+      if (!workout || !workout.hybridLegBlock) return;
+      const opt = workout.hybridLegBlock.options.find(o => o.id === optId);
+      if (!opt) return;
+
+      opt.checked = !opt.checked;
+      saveState();
+      renderWorkoutsTab();
+      if (opt.checked) {
+        logActivity(`Rappel Jambes (${workout.shortName}) : ${opt.name} coché`);
+      }
+    }
+
+    function resetWorkoutCheckboxes(dayId) {
+      const workout = appState.workouts.find(w => w.id === dayId);
+      if (!workout) return;
+      workout.exercises.forEach(ex => {
+        ex.completedSets = ex.completedSets.map(() => false);
+      });
+      if (workout.hybridLegBlock) {
+        workout.hybridLegBlock.options.forEach(o => o.checked = false);
+      }
+      saveState();
+      renderWorkoutsTab();
+      showToast('Séries réinitialisées pour une nouvelle séance');
+    }
+
+    // =========================================================================
+    // 5. VALIDATION NOUVELLE PROGRESSION (SEMAINE SUIVANTE)
+    // =========================================================================
+    function openProgressionStepModal(dayId, exId) {
+      const workout = appState.workouts.find(w => w.id === dayId);
+      const ex = workout?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+
+      activeStepContext = { dayId, exId };
+      const current = ex.history[ex.history.length - 1] ?? 0;
+      const suggestedNext = +(current + 2.5).toFixed(1);
+
+      document.getElementById('modal-step-ex-name').textContent = `${ex.name} (${ex.scheme})`;
+      document.getElementById('modal-step-current').textContent = `${current} kg`;
+      document.getElementById('modal-step-new-val').value = suggestedNext;
+      document.getElementById('modal-progress-step').classList.remove('hidden');
+    }
+
+    function adjustStepInput(delta) {
+      const input = document.getElementById('modal-step-new-val');
+      const val = parseFloat(input.value) || 0;
+      input.value = Math.max(0, +(val + delta).toFixed(1));
+    }
+
+    function saveNewProgressionStep() {
+      if (!activeStepContext) return;
+      const workout = appState.workouts.find(w => w.id === activeStepContext.dayId);
+      const ex = workout?.exercises.find(e => e.id === activeStepContext.exId);
+      if (!ex) return;
+
+      const newVal = parseFloat(document.getElementById('modal-step-new-val').value);
+      if (isNaN(newVal) || newVal < 0) return;
+
+      const prevVal = ex.history[ex.history.length - 1] ?? 0;
+      ex.history.push(newVal);
+      // Réinitialise les coches pour attaquer ce nouveau palier
+      ex.completedSets = ex.completedSets.map(() => false);
+
+      logActivity(`🚀 Progression ${ex.name} : ${prevVal} kg → ${newVal} kg`);
+      saveState();
+      closeModal('modal-progress-step');
+      renderWorkoutsTab();
+      showToast(`Nouveau palier enregistré : ${ex.name} à ${newVal} kg !`);
+    }
+
+    // =========================================================================
+    // 6. AJOUT / MODIFICATION / SUPPRESSION D'EXERCICE
+    // =========================================================================
+    function openAddExerciseModal() {
+      editingExerciseContext = { dayId: appState.selectedDayId, exId: null };
+      document.getElementById('modal-ex-title').textContent = 'Ajouter un exercice';
+      document.getElementById('ex-form-name').value = '';
+      document.getElementById('ex-form-scheme').value = '3x8';
+      document.getElementById('ex-form-sets').value = '3';
+      document.getElementById('ex-form-weight').value = '';
+      document.getElementById('ex-form-record').value = '';
+      document.getElementById('ex-form-weighted').checked = false;
+      document.getElementById('ex-form-note').value = '';
+      document.getElementById('ex-form-delete-btn').classList.add('hidden');
+      document.getElementById('modal-exercise-form').classList.remove('hidden');
+    }
+
+    function openEditExerciseModal(dayId, exId) {
+      const workout = appState.workouts.find(w => w.id === dayId);
+      const ex = workout?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+
+      editingExerciseContext = { dayId, exId };
+      document.getElementById('modal-ex-title').textContent = 'Modifier l’exercice';
+      document.getElementById('ex-form-name').value = ex.name;
+      document.getElementById('ex-form-scheme').value = ex.scheme;
+      document.getElementById('ex-form-sets').value = ex.setsCount;
+      document.getElementById('ex-form-weight').value = ex.history[ex.history.length - 1] ?? 0;
+      document.getElementById('ex-form-record').value = ex.known1RM || '';
+      document.getElementById('ex-form-weighted').checked = !!ex.isWeighted;
+      document.getElementById('ex-form-note').value = ex.note || '';
+      document.getElementById('ex-form-delete-btn').classList.remove('hidden');
+      document.getElementById('modal-exercise-form').classList.remove('hidden');
+    }
+
+    function saveExerciseForm() {
+      if (!editingExerciseContext) return;
+      const workout = appState.workouts.find(w => w.id === editingExerciseContext.dayId);
+      if (!workout) return;
+
+      const name = document.getElementById('ex-form-name').value.trim();
+      const scheme = document.getElementById('ex-form-scheme').value.trim() || '3x8';
+      const setsCount = Math.min(10, Math.max(1, parseInt(document.getElementById('ex-form-sets').value, 10) || 3));
+      const weight = parseFloat(document.getElementById('ex-form-weight').value);
+      const recordRaw = parseFloat(document.getElementById('ex-form-record').value);
+      const isWeighted = document.getElementById('ex-form-weighted').checked;
+      const note = document.getElementById('ex-form-note').value.trim();
+
+      if (!name || isNaN(weight)) {
+        showToast('Indique un nom et une charge valide', 'error');
+        return;
+      }
+
+      if (editingExerciseContext.exId) {
+        const ex = workout.exercises.find(e => e.id === editingExerciseContext.exId);
+        if (ex) {
+          ex.name = name;
+          ex.scheme = scheme;
+          if (ex.setsCount !== setsCount) {
+            ex.setsCount = setsCount;
+            ex.completedSets = Array(setsCount).fill(false);
+          }
+          if (ex.history[ex.history.length - 1] !== weight) {
+            ex.history[ex.history.length - 1] = weight;
+          }
+          ex.known1RM = !isNaN(recordRaw) && recordRaw > 0 ? recordRaw : undefined;
+          ex.isWeighted = isWeighted;
+          ex.note = note;
+        }
+        showToast('Exercice mis à jour');
+      } else {
+        workout.exercises.push({
+          id: 'ex_' + Date.now(),
+          name,
+          scheme,
+          setsCount,
+          completedSets: Array(setsCount).fill(false),
+          history: [weight],
+          known1RM: !isNaN(recordRaw) && recordRaw > 0 ? recordRaw : undefined,
+          isWeighted,
+          isKeyLift: true,
+          note
+        });
+        logActivity(`Ajout exercice (${workout.shortName}) : ${name} (${weight} kg)`);
+        showToast('Nouvel exercice ajouté');
+      }
+
+      saveState();
+      closeModal('modal-exercise-form');
+      renderWorkoutsTab();
+    }
+
+    function deleteCurrentEditingExercise() {
+      if (!editingExerciseContext || !editingExerciseContext.exId) return;
+      const workout = appState.workouts.find(w => w.id === editingExerciseContext.dayId);
+      if (!workout) return;
+
+      workout.exercises = workout.exercises.filter(e => e.id !== editingExerciseContext.exId);
+      saveState();
+      closeModal('modal-exercise-form');
+      renderWorkoutsTab();
+      showToast('Exercice supprimé');
+    }
+
+    // =========================================================================
+    // 7. COURBES DE PROGRESSION (CANVAS RESPONSIVE) & RATIOS ISF
+    // =========================================================================
+    function getAllExercisesFlat() {
+      const list = [];
+      appState.workouts.forEach(w => {
+        w.exercises.forEach(ex => {
+          list.push({ workoutTitle: w.title, workoutShort: w.shortName, ...ex });
+        });
+      });
+      return list;
+    }
+
+    function renderProgressTab() {
+      updateBodyweightDisplay();
+      renderBodyweightSection();
+      const allEx = getAllExercisesFlat();
+      const bw = appState.bodyweight;
+
+      // 1. Grille Ratios Force ISF
+      const bench = allEx.find(e => e.id === 'lun_bench');
+      const dips = allEx.find(e => e.id === 'lun_dips');
+      const squat = allEx.find(e => e.id === 'mer_squat');
+      const deadlift = allEx.find(e => e.id === 'sam_deadlift');
+      const pullups = allEx.find(e => e.id === 'sam_pullups_heavy');
+
+      const keyMetrics = [
+        {
+          label: 'Développé Couché',
+          best: bench ? Math.max(...bench.history) : 105,
+          oneRm: bench ? estimate1RMValue(Math.max(...bench.history), 3, false, bw) : 115,
+          isWeighted: false
+        },
+        {
+          label: 'Dips Lestés (ISF)',
+          best: dips ? Math.max(...dips.history) : 60,
+          oneRm: dips ? estimate1RMValue(Math.max(...dips.history), 6, true, bw) : 78,
+          isWeighted: true
+        },
+        {
+          label: 'Squat (Record)',
+          best: squat ? Math.max(...squat.history) : 110,
+          oneRm: squat?.known1RM || 130,
+          isWeighted: false
+        },
+        {
+          label: 'Soulevé de Terre',
+          best: deadlift ? Math.max(...deadlift.history) : 150,
+          oneRm: deadlift ? Math.max(...deadlift.history) : 150,
+          isWeighted: false
+        },
+        {
+          label: 'Tractions Lestées',
+          best: pullups ? Math.max(...pullups.history) : 30,
+          oneRm: pullups ? estimate1RMValue(Math.max(...pullups.history), 6, true, bw) : 45,
+          isWeighted: true
+        },
+        {
+          label: 'Total Streetlifting est.',
+          best: null,
+          oneRm: (dips ? estimate1RMValue(Math.max(...dips.history), 6, true, bw) : 78) +
+                 (pullups ? estimate1RMValue(Math.max(...pullups.history), 6, true, bw) : 45) +
+                 (squat?.known1RM || 130),
+          isWeighted: false,
+          isTotal: true
+        }
+      ];
+
+      const ratiosGrid = document.getElementById('strength-ratios-grid');
+      ratiosGrid.innerHTML = keyMetrics.map(m => {
+        const effectiveTotal = m.isWeighted ? (m.oneRm + bw) : m.oneRm;
+        const ratio = (effectiveTotal / bw).toFixed(2);
+        return `
+          <div class="bg-zinc-950/90 border ${m.isTotal ? 'border-orange-500/40' : 'border-zinc-800'} rounded-xl p-2.5">
+            <span class="text-[11px] text-zinc-400 font-semibold block truncate">${m.label}</span>
+            <span class="text-sm sm:text-base font-black text-white block mt-0.5">${m.isWeighted ? '+' : ''}${m.oneRm.toFixed(1)} kg</span>
+            <span class="text-[10px] font-bold text-orange-400">Ratio : ${ratio}x PDC</span>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Sélecteur d'exercice pour courbe hebdomadaire
+      const selectEl = document.getElementById('chart-exercise-select');
+      const prevSelected = selectEl.value;
+      selectEl.innerHTML = allEx.map(ex => `
+        <option value="${ex.id}">${ex.name} (${ex.workoutShort})</option>
+      `).join('');
+      if (prevSelected && allEx.some(e => e.id === prevSelected)) {
+        selectEl.value = prevSelected;
+      }
+
+      renderProgressChart();
+    }
+
+    function renderProgressChart() {
+      const allEx = getAllExercisesFlat();
+      const selectEl = document.getElementById('chart-exercise-select');
+      const ex = allEx.find(e => e.id === selectEl.value) || allEx[0];
+      if (!ex) return;
+
+      const dataPoints = ex.history;
+      const startW = dataPoints[0] ?? 0;
+      const currentW = dataPoints[dataPoints.length - 1] ?? 0;
+      const gain = +(currentW - startW).toFixed(1);
+
+      document.getElementById('chart-stats-bar').innerHTML = `
+        <div>
+          <span class="text-[10px] text-zinc-500 block uppercase">Départ</span>
+          <span class="text-xs sm:text-sm font-extrabold text-zinc-300">${ex.isWeighted ? '+' : ''}${startW} kg</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-zinc-500 block uppercase">Actuel</span>
+          <span class="text-xs sm:text-sm font-extrabold text-white">${ex.isWeighted ? '+' : ''}${currentW} kg</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-zinc-500 block uppercase">Gain Total</span>
+          <span class="text-xs sm:text-sm font-extrabold ${gain >= 0 ? 'text-emerald-400' : 'text-red-400'}">${gain >= 0 ? '+' : ''}${gain} kg</span>
+        </div>
+      `;
+
+      document.getElementById('chart-history-pills').innerHTML = dataPoints.map((val, idx) => `
+        <span class="text-xs font-mono px-2.5 py-1 rounded-lg border ${
+          idx === dataPoints.length - 1
+            ? 'bg-orange-500/20 border-orange-500 text-orange-300 font-extrabold'
+            : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+        }">S${idx + 1}: ${ex.isWeighted ? '+' : ''}${val}kg</span>
+      `).join('');
+
+      drawResponsiveLineChart('progressionChart', dataPoints, ex.isWeighted);
+    }
+
+    function renderBodyweightSection() {
+      const history = appState.bwHistory || [{ date: 'Actuel', weight: appState.bodyweight }];
+      const firstW = history[0].weight;
+      const currentW = appState.bodyweight;
+      const margin = +(currentW - 74.0).toFixed(1);
+      const delta = +(currentW - firstW).toFixed(1);
+
+      document.getElementById('bw-stat-current').textContent = `${currentW.toFixed(1)} kg`;
+      const marginEl = document.getElementById('bw-stat-margin');
+      marginEl.textContent = `${margin > 0 ? '+' : ''}${margin.toFixed(1)} kg`;
+      marginEl.className = `text-xs sm:text-sm font-extrabold ${margin <= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      const badgeEl = document.getElementById('bw-category-badge');
+      if (currentW <= 74.0) {
+        badgeEl.textContent = 'OK -74 kg';
+        badgeEl.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex-shrink-0';
+      } else {
+        badgeEl.textContent = `+${margin.toFixed(1)} kg au-dessus`;
+        badgeEl.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30 flex-shrink-0';
+      }
+
+      document.getElementById('bw-stat-delta').textContent = `${delta > 0 ? '+' : ''}${delta.toFixed(1)} kg`;
+
+      document.getElementById('bw-history-pills').innerHTML = history.map((entry, idx) => `
+        <span class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-lg border ${
+          idx === history.length - 1
+            ? 'bg-orange-500/20 border-orange-500 text-orange-300 font-extrabold'
+            : 'bg-zinc-900 border-zinc-800 text-zinc-300'
+        }">
+          <span>${entry.date}: <strong>${entry.weight.toFixed(1)}kg</strong></span>
+          ${history.length > 1 ? `<button onclick="deleteBwEntry(${idx})" title="Supprimer cette pesée" class="text-zinc-500 hover:text-red-400 ml-0.5 font-sans">×</button>` : ''}
+        </span>
+      `).join('');
+
+      const values = history.map(h => h.weight);
+      const labels = history.map(h => h.date);
+      drawResponsiveLineChart('bwProgressionChart', values, false, labels, 74.0);
+    }
+
+    function deleteBwEntry(idx) {
+      if (!appState.bwHistory || appState.bwHistory.length <= 1) return;
+      appState.bwHistory.splice(idx, 1);
+      appState.bodyweight = appState.bwHistory[appState.bwHistory.length - 1].weight;
+      saveState();
+      updateBodyweightDisplay();
+      renderBodyweightSection();
+      showToast('Pesée supprimée');
+    }
+
+    function drawResponsiveLineChart(canvasId, values, isWeighted, customLabels = null, targetLimit = null) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = parent.getBoundingClientRect();
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const padLeft = 44;
+      const padRight = 24;
+      const padTop = 26;
+      const padBottom = 30;
+      const chartW = w - padLeft - padRight;
+      const chartH = h - padTop - padBottom;
+
+      const allVals = targetLimit !== null ? [...values, targetLimit] : values;
+      const minVal = Math.min(...allVals);
+      const maxVal = Math.max(...allVals);
+      const range = maxVal - minVal;
+      const yMin = range === 0 ? Math.max(0, minVal - 5) : Math.max(0, minVal - range * 0.22);
+      const yMax = range === 0 ? maxVal + 5 : maxVal + range * 0.22;
+
+      // Grille horizontale
+      ctx.strokeStyle = '#27272a';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#71717a';
+      ctx.font = '600 10px Inter, sans-serif';
+      ctx.textAlign = 'right';
+
+      const gridLines = 4;
+      for (let i = 0; i <= gridLines; i++) {
+        const y = padTop + (chartH / gridLines) * i;
+        const val = yMax - ((yMax - yMin) / gridLines) * i;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - padRight, y);
+        ctx.stroke();
+        ctx.fillText(`${val.toFixed(val % 1 === 0 ? 0 : 1)}`, padLeft - 6, y + 3);
+      }
+
+      // Ligne limite catégorie (ex: 74.0 kg ISF)
+      if (targetLimit !== null && targetLimit >= yMin && targetLimit <= yMax) {
+        const limitY = padTop + chartH - ((targetLimit - yMin) / (yMax - yMin)) * chartH;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, limitY);
+        ctx.lineTo(w - padRight, limitY);
+        ctx.stroke();
+        ctx.fillStyle = '#f87171';
+        ctx.font = '700 9px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Limite ${targetLimit} kg`, w - padRight, limitY - 4);
+        ctx.restore();
+      }
+
+      // Coordonnées des points
+      const points = values.map((val, idx) => {
+        const x = values.length === 1
+          ? padLeft + chartW / 2
+          : padLeft + (chartW / (values.length - 1)) * idx;
+        const y = padTop + chartH - ((val - yMin) / (yMax - yMin)) * chartH;
+        const label = customLabels && customLabels[idx] ? customLabels[idx] : `S${idx + 1}`;
+        return { x, y, val, label };
+      });
+
+      // Dégradé sous la courbe
+      if (points.length > 1) {
+        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
+        grad.addColorStop(0, 'rgba(249, 115, 22, 0.35)');
+        grad.addColorStop(1, 'rgba(249, 115, 22, 0.0)');
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, padTop + chartH);
+        points.forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.lineTo(points[points.length - 1].x, padTop + chartH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Ligne principale
+        ctx.beginPath();
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        points.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+      }
+
+      // Points & Étiquettes
+      points.forEach((p, idx) => {
+        const isLast = idx === points.length - 1;
+        // Cercle
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isLast ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = isLast ? '#ef4444' : '#f97316';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#09090b';
+        ctx.stroke();
+
+        // Valeur au-dessus du point
+        ctx.fillStyle = isLast ? '#fb923c' : '#e4e4e7';
+        ctx.font = isLast ? '800 11px Inter, sans-serif' : '600 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${isWeighted ? '+' : ''}${p.val}`, p.x, p.y - 10);
+
+        // Axe X (Semaine ou Date)
+        ctx.fillStyle = '#71717a';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillText(p.label, p.x, h - 10);
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('tab-progress').classList.contains('hidden')) {
+        renderBodyweightSection();
+        renderProgressChart();
+      }
+    });
+
+    // =========================================================================
+    // 8. ONGLET HISTORIQUE, PRs & EXPORT/IMPORT
+    // =========================================================================
+    function renderHistoryTab() {
+      const allEx = getAllExercisesFlat();
+      const bw = appState.bodyweight;
+
+      // Liste des PRs par exercice
+      const prsList = document.getElementById('prs-list');
+      prsList.innerHTML = allEx.map(ex => {
+        const maxCharge = Math.max(...ex.history);
+        const reps = parseRepsFromScheme(ex.scheme);
+        const est1RM = ex.known1RM || Math.round(estimate1RMValue(maxCharge, reps, ex.isWeighted, bw) * 10) / 10;
+
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950/90 border border-zinc-800/80">
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                <span>${ex.name}</span>
+                ${ex.known1RM ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 font-bold">PR Réel</span>' : ''}
+              </div>
+              <div class="text-[11px] text-zinc-400">${ex.workoutTitle} • ${ex.scheme}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-black text-orange-400">${ex.isWeighted ? '+' : ''}${maxCharge} kg</div>
+              <div class="text-[10px] text-zinc-400">1RM : <strong class="text-zinc-200">${ex.isWeighted ? '+' : ''}${est1RM} kg</strong></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Journal d'activité
+      const logList = document.getElementById('activity-log-list');
+      if (!appState.activityLog || appState.activityLog.length === 0) {
+        logList.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">Aucune activité enregistrée pour l'instant.</p>`;
+      } else {
+        logList.innerHTML = appState.activityLog.map(item => `
+          <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800/70 flex items-start justify-between gap-2">
+            <span class="text-xs text-zinc-200">${item.text}</span>
+            <span class="text-[10px] text-zinc-500 flex-shrink-0">${item.date}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function logActivity(text) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' +
+                      now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      if (!appState.activityLog) appState.activityLog = [];
+      appState.activityLog.unshift({ date: dateStr, text });
+      if (appState.activityLog.length > 60) appState.activityLog.pop();
+    }
+
+    function clearActivityLog() {
+      appState.activityLog = [];
+      saveState();
+      renderHistoryTab();
+      showToast('Journal vidé');
+    }
+
+    function exportDataJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `adil_streetlifting_isf_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON téléchargée');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.workouts)) {
+            appState = parsed;
+            saveState();
+            renderWorkoutsTab();
+            renderHistoryTab();
+            showToast('Données importées avec succès !');
+          } else {
+            showToast('Fichier JSON invalide', 'error');
+          }
+        } catch (err) {
+          showToast('Erreur de lecture du fichier JSON', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetModal() {
+      document.getElementById('modal-reset').classList.remove('hidden');
+    }
+
+    function executeResetData() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      closeModal('modal-reset');
+      renderWorkoutsTab();
+      renderHistoryTab();
+      showToast('Données réinitialisées sur le programme d’origine');
+    }
+
+    // =========================================================================
+    // 9. MINUTEUR DE REPOS (WEB AUDIO API) & CALCULATEUR 1RM
+    // =========================================================================
+    let timerSeconds = 150;
+    let timerInitialSeconds = 150;
+    let timerInterval = null;
+    let timerRunning = false;
+    let soundEnabled = true;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplays() {
+      const formatted = formatTime(timerSeconds);
+      document.getElementById('main-timer-display').textContent = formatted;
+      document.getElementById('header-timer-display').textContent = formatted;
+    }
+
+    function playBeepAlert() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [880, 1108.73, 1318.51];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.36);
+        });
+      } catch (e) {
+        console.warn('AudioContext bloqué:', e);
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-start-btn');
+      const card = document.getElementById('timer-card');
+      const statusText = document.getElementById('timer-status-text');
+
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = 'REPRENDRE';
+        card.classList.remove('timer-active-ring');
+        statusText.textContent = 'Minuteur en pause';
+      } else {
+        if (timerSeconds <= 0) timerSeconds = timerInitialSeconds;
+        timerRunning = true;
+        btn.textContent = 'PAUSE';
+        card.classList.add('timer-active-ring');
+        statusText.textContent = 'Récupération en cours...';
+
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerDisplays();
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.textContent = 'DÉMARRER';
+            card.classList.remove('timer-active-ring');
+            statusText.textContent = 'Repos terminé ! C’est l’heure de pousser.';
+            playBeepAlert();
+            showToast('⏱️ Temps de repos écoulé ! Go sur ta série !');
+          }
+        }, 1000);
+      }
+    }
+
+    function setTimerPreset(sec) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerInitialSeconds = sec;
+      timerSeconds = sec;
+      updateTimerDisplays();
+      document.getElementById('timer-start-btn').textContent = 'DÉMARRER';
+      document.getElementById('timer-card').classList.remove('timer-active-ring');
+      document.getElementById('timer-status-text').textContent = `Préréglage ${formatTime(sec)} prêt`;
+    }
+
+    function quickStartRest(sec) {
+      setTimerPreset(sec);
+      toggleTimer();
+      showToast(`⏱️ Repos lancé : ${formatTime(sec)}`);
+    }
+
+    function addTimerSeconds(extra) {
+      timerSeconds += extra;
+      updateTimerDisplays();
+    }
+
+    function resetTimer() {
+      setTimerPreset(timerInitialSeconds);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊 Son : ON' : '🔇 Son : OFF';
+      if (soundEnabled) playBeepAlert();
+    }
+
+    // Calculateur 1RM
+    function setCalcMode(mode) {
+      calcMode = mode;
+      const btnFree = document.getElementById('calc-mode-free');
+      const btnWeighted = document.getElementById('calc-mode-weighted');
+      const label = document.getElementById('calc-weight-label');
+
+      if (mode === 'free') {
+        btnFree.className = 'py-2 rounded-lg text-xs font-bold bg-orange-500 text-white transition';
+        btnWeighted.className = 'py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+        label.textContent = 'Charge sur la barre (kg)';
+        document.getElementById('calc-weight').value = 105;
+        document.getElementById('calc-reps').value = 3;
+      } else {
+        btnWeighted.className = 'py-2 rounded-lg text-xs font-bold bg-orange-500 text-white transition';
+        btnFree.className = 'py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+        label.textContent = 'Lest ajouté (kg)';
+        document.getElementById('calc-weight').value = 60;
+        document.getElementById('calc-reps').value = 9;
+      }
+      calculate1RM();
+    }
+
+    function calculate1RM() {
+      const weight = parseFloat(document.getElementById('calc-weight').value) || 0;
+      const reps = Math.max(1, parseInt(document.getElementById('calc-reps').value, 10) || 1);
+      const bw = appState.bodyweight;
+      const isWeighted = calcMode === 'weighted';
+
+      const est1RM = estimate1RMValue(weight, reps, isWeighted, bw);
+      const rounded1RM = Math.round(est1RM * 10) / 10;
+      const totalSystem = isWeighted ? (rounded1RM + bw) : rounded1RM;
+      const ratio = (totalSystem / bw).toFixed(2);
+
+      document.getElementById('calc-1rm-main').textContent = `${isWeighted ? '+' : ''}${rounded1RM} kg`;
+      document.getElementById('calc-1rm-sub').textContent = isWeighted
+        ? `Total : ${totalSystem.toFixed(1)} kg (${ratio}x PDC)`
+        : `Ratio : ${ratio}x PDC (${bw} kg)`;
+
+      const calcLoadAtPct = (pct) => {
+        const targetTotal = totalSystem * pct;
+        const val = isWeighted ? Math.max(0, targetTotal - bw) : targetTotal;
+        return `${isWeighted ? '+' : ''}${(Math.round(val * 2) / 2).toFixed(1)} kg`;
+      };
+
+      document.getElementById('calc-5x3-target').textContent = calcLoadAtPct(0.87);
+      document.getElementById('calc-3x8-target').textContent = calcLoadAtPct(0.78);
+
+      const pcts = [95, 90, 85, 80, 75, 70, 65, 60];
+      document.getElementById('calc-percentages-grid').innerHTML = pcts.map(p => `
+        <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-2">
+          <span class="text-[10px] text-zinc-500 block font-bold">${p}%</span>
+          <span class="text-xs font-extrabold text-zinc-200">${calcLoadAtPct(p / 100)}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9B. CALCULATEUR DE DISQUES (PLATE LOADER)
+    // =========================================================================
+    const PLATE_SPECS = [
+      { weight: 20, color: 'bg-blue-600 border-blue-400 text-white', height: 'h-24', width: 'w-5' },
+      { weight: 10, color: 'bg-emerald-600 border-emerald-400 text-white', height: 'h-18', width: 'w-4' },
+      { weight: 5, color: 'bg-zinc-200 border-white text-zinc-950', height: 'h-14', width: 'w-3.5' },
+      { weight: 2.5, color: 'bg-zinc-700 border-zinc-500 text-white', height: 'h-11', width: 'w-3' },
+      { weight: 1.25, color: 'bg-orange-500 border-orange-300 text-white', height: 'h-9', width: 'w-2.5' }
+    ];
+
+    function openPlateLoaderForExercise(weight, isWeighted) {
+      switchTab('tools');
+      document.getElementById('plate-target-weight').value = weight;
+      document.getElementById('plate-bar-weight').value = isWeighted ? '0' : '20';
+      renderPlateLoader();
+      setTimeout(() => {
+        document.getElementById('plate-visual-bar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+    }
+
+    function adjustPlateTarget(delta) {
+      const input = document.getElementById('plate-target-weight');
+      const val = parseFloat(input.value) || 0;
+      input.value = Math.max(0, +(val + delta).toFixed(2));
+      renderPlateLoader();
+    }
+
+    function renderPlateLoader() {
+      const target = parseFloat(document.getElementById('plate-target-weight')?.value) || 0;
+      const bar = parseFloat(document.getElementById('plate-bar-weight')?.value) || 0;
+      const visualEl = document.getElementById('plate-visual-bar');
+      const textEl = document.getElementById('plate-breakdown-text');
+      if (!visualEl || !textEl) return;
+
+      if (target < bar) {
+        visualEl.innerHTML = `<span class="text-xs text-zinc-500">La charge cible doit être ≥ au poids de la barre (${bar} kg)</span>`;
+        textEl.textContent = `Barre seule : ${bar} kg`;
+        return;
+      }
+
+      const isBelt = bar === 0;
+      let perSide = isBelt ? target : (target - bar) / 2;
+      const platesUsed = [];
+
+      PLATE_SPECS.forEach(spec => {
+        while (perSide + 0.001 >= spec.weight) {
+          platesUsed.push(spec);
+          perSide = +(perSide - spec.weight).toFixed(3);
+        }
+      });
+
+      if (platesUsed.length === 0) {
+        visualEl.innerHTML = `
+          <div class="flex items-center">
+            <div class="w-40 h-3 bg-zinc-500 rounded-l"></div>
+            <div class="w-4 h-6 bg-zinc-400 rounded-sm"></div>
+            <div class="w-24 h-2.5 bg-zinc-600 rounded-r"></div>
+          </div>
+        `;
+        textEl.textContent = isBelt ? 'Aucun disque ajouté (0 kg)' : `Barre à vide uniquement (${bar} kg)`;
+        return;
+      }
+
+      // Dessin manchon + disques chargés de gauche à droite
+      const platesHtml = platesUsed.map(p => `
+        <div class="${p.height} ${p.width} ${p.color} border rounded-sm flex items-center justify-center shadow-md flex-shrink-0 mx-[1px]" title="${p.weight} kg">
+          <span class="text-[9px] font-black -rotate-90 whitespace-nowrap">${p.weight}</span>
+        </div>
+      `).join('');
+
+      visualEl.innerHTML = `
+        <div class="flex items-center">
+          <div class="w-12 sm:w-20 h-3 bg-zinc-500 rounded-l flex-shrink-0"></div>
+          <div class="w-3 h-7 bg-zinc-300 rounded-sm flex-shrink-0 mr-0.5"></div>
+          ${platesHtml}
+          <div class="w-8 sm:w-12 h-2.5 bg-zinc-600 rounded-r flex-shrink-0 ml-0.5"></div>
+        </div>
+      `;
+
+      // Résumé regroupé (ex: 2x20 kg + 1x2.5 kg)
+      const counts = {};
+      platesUsed.forEach(p => { counts[p.weight] = (counts[p.weight] || 0) + 1; });
+      const summary = Object.entries(counts)
+        .map(([w, count]) => `${count}×${w} kg`)
+        .join(' + ');
+
+      const prefix = isBelt ? 'Ceinture de lest : ' : `Par côté (barre ${bar} kg) : `;
+      const remainderNote = perSide >= 0.1 ? ` (reste ${perSide.toFixed(2)} kg)` : '';
+      textEl.textContent = `${prefix}${summary}${remainderNote}`;
+    }
+
+    // =========================================================================
+    // 10. GESTION POIDS DE CORPS & NAVIGATION PAR ONGLETS
+    // =========================================================================
+    function updateBodyweightDisplay() {
+      document.getElementById('header-bw-val').textContent = appState.bodyweight.toFixed(1);
+      document.querySelectorAll('.bw-text').forEach(el => {
+        el.textContent = appState.bodyweight.toFixed(1);
+      });
+    }
+
+    function openBwModal() {
+      document.getElementById('bw-input').value = appState.bodyweight.toFixed(1);
+      document.getElementById('modal-bw').classList.remove('hidden');
+    }
+
+    function adjustBw(delta) {
+      const input = document.getElementById('bw-input');
+      const val = parseFloat(input.value) || 71.0;
+      input.value = Math.max(40, +(val + delta).toFixed(1));
+    }
+
+    function saveBw() {
+      const val = parseFloat(document.getElementById('bw-input').value);
+      if (!isNaN(val) && val > 30) {
+        appState.bodyweight = val;
+        if (!appState.bwHistory) appState.bwHistory = [];
+        const todayStr = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+        const lastEntry = appState.bwHistory[appState.bwHistory.length - 1];
+        if (lastEntry && lastEntry.date === todayStr) {
+          lastEntry.weight = val;
+        } else {
+          appState.bwHistory.push({ date: todayStr, weight: val });
+        }
+        logActivity(`⚖️ Pesée enregistrée : ${val.toFixed(1)} kg (Catégorie -74 kg)`);
+        saveState();
+        updateBodyweightDisplay();
+        renderWorkoutsTab();
+        if (!document.getElementById('tab-progress').classList.contains('hidden')) {
+          renderBodyweightSection();
+          renderProgressTab();
+        }
+        calculate1RM();
+        closeModal('modal-bw');
+        showToast(`Pesée enregistrée : ${val.toFixed(1)} kg`);
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['workouts', 'progress', 'history', 'tools'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          sec.classList.remove('tab-animate-enter');
+          void sec.offsetWidth; // Force le redémarrage fluide de l'animation CSS
+          sec.classList.add('tab-animate-enter');
+          navBtn.className = 'nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-orange-500 bg-orange-500/10 font-bold transition-all duration-200 active:scale-95';
+        } else {
+          sec.classList.add('hidden');
+          sec.classList.remove('tab-animate-enter');
+          navBtn.className = 'nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-zinc-400 hover:text-zinc-200 font-semibold transition-all duration-200 active:scale-95';
+        }
+      });
+
+      if (tabName === 'progress') renderProgressTab();
+      if (tabName === 'history') renderHistoryTab();
+      if (tabName === 'tools') {
+        calculate1RM();
+        renderPlateLoader();
+      }
+    }
+
+    // Initialisation au chargement
+    function initApp() {
+      generateAppIcons();
+      loadState();
+      renderWorkoutsTab();
+      updateTimerDisplays();
+      calculate1RM();
+      renderPlateLoader();
+    }
+
+    // Exposition explicite sur window pour garantir l'accès depuis tous les attributs HTML onclick/onchange
+    Object.assign(window, {
+      switchTab,
+      openBwModal,
+      adjustBw,
+      saveBw,
+      deleteBwEntry,
+      closeModal,
+      resetWorkoutCheckboxes,
+      toggleHybridOption,
+      toggleSetCheckbox,
+      openProgressionStepModal,
+      adjustStepInput,
+      saveNewProgressionStep,
+      openAddExerciseModal,
+      openEditExerciseModal,
+      saveExerciseForm,
+      deleteCurrentEditingExercise,
+      renderProgressChart,
+      clearActivityLog,
+      exportDataJSON,
+      importDataJSON,
+      confirmResetModal,
+      executeResetData,
+      toggleTimer,
+      setTimerPreset,
+      quickStartRest,
+      addTimerSeconds,
+      resetTimer,
+      toggleSound,
+      setCalcMode,
+      calculate1RM,
+      openPlateLoaderForExercise,
+      adjustPlateTarget,
+      renderPlateLoader
+    });
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
